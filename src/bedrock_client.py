@@ -4,19 +4,27 @@ Las credenciales de AWS (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY y,
 si aplica, AWS_SESSION_TOKEN) se toman automáticamente del entorno.
 """
 
-from anthropic import AnthropicBedrockMantle
+import boto3
 
 import config
 
-client = AnthropicBedrockMantle(aws_region=config.AWS_REGION)
+client = boto3.client("bedrock-runtime", region_name=config.AWS_REGION)
 
 
 def send(messages: list[dict]) -> str:
     """Envía la conversación al modelo y devuelve el texto de la respuesta."""
-    response = client.messages.create(
-        model=config.MODEL_ID,
-        max_tokens=config.MAX_TOKENS,
-        system=config.SYSTEM_PROMPT,
-        messages=messages,
+    response = client.converse(
+        modelId=config.MODEL_ID,
+        system=[{"text": config.SYSTEM_PROMPT}],
+        messages=[
+            {"role": message["role"], "content": [{"text": message["content"]}]}
+            for message in messages
+        ],
+        inferenceConfig={"maxTokens": config.MAX_TOKENS},
     )
-    return "".join(block.text for block in response.content if block.type == "text")
+
+    return "".join(
+        block["text"]
+        for block in response["output"]["message"]["content"]
+        if "text" in block
+    )

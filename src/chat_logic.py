@@ -14,6 +14,7 @@ def ask(history: list[dict], question: str) -> str:
     try:
         answer = bedrock_client.send(history)
     except Exception:
+        print("Error 404")
         history.pop()  # si falla, quitamos la pregunta para poder reintentar
         raise
     add_message(history, "assistant", answer)

@@ -6,9 +6,9 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-AWS_REGION = os.getenv("AWS_DEFAULT_REGION", "us-east-1")
-MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "amazon.nova-micro-v1:0")
-MAX_TOKENS = int(os.getenv("MAX_TOKENS", "1024"))
+AWS_REGION = os.getenv("AWS_DEFAULT_REGION")
+MODEL_ID = os.getenv("BEDROCK_MODEL_ID")
+MAX_TOKENS = int(os.getenv("MAX_TOKENS"))
 SYSTEM_PROMPT = os.getenv(
     "SYSTEM_PROMPT",
     "Eres un asistente cordial y profesional. Responde en español, "
